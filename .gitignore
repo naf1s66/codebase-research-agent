@@ -1,0 +1,33 @@
+# Private planning docs
+.taskforge/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+
+# Django/local runtime
+db.sqlite3
+media/
+staticfiles/
+
+# Env and secrets
+.env
+.env.local
+
+# Logs
+*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
