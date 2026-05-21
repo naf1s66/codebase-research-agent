@@ -3,24 +3,28 @@
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env(
-    DEBUG=(bool, False),
+    DEBUG=(bool, True),
     ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
     LLM_PROVIDER=(str, "openai"),
     LLM_MODEL=(str, ""),
     OPENAI_API_KEY=(str, ""),
 )
+
 environ.Env.read_env(BASE_DIR / ".env")
 
-SECRET_KEY = env(
-    "SECRET_KEY",
-    default="django-insecure-local-development-only-change-me",
-)
-
 DEBUG = env("DEBUG")
+
+SECRET_KEY = env("SECRET_KEY", default="")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "django-insecure-local-development-only-change-me"
+    else:
+        raise ImproperlyConfigured("SECRET_KEY must be set when DEBUG=False.")
 
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
