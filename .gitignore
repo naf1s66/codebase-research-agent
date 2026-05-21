@@ -18,6 +18,7 @@ venv/
 db.sqlite3
 media/
 staticfiles/
+.repo_cache/
 
 # Env and secrets
 .env
