@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 from django.db import transaction
 from django.utils import timezone
 
+from research.agent_runner import run_agent
 from research.models import Repository, ResearchSession, ToolCall
 
 PLACEHOLDER_ANSWER = "Agent execution is not implemented until Milestone 4."
@@ -125,7 +126,7 @@ def create_research_session(
     question: str,
     repo_url: str | None = None,
     local_path: str | None = None,
-    runner: Runner = placeholder_runner,
+    runner: Runner = run_agent,
 ) -> ResearchSession:
     with transaction.atomic():
         repository = get_or_create_repository(repo_url=repo_url, local_path=local_path)

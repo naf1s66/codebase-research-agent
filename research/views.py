@@ -16,7 +16,7 @@ from research.serializers import (
 
 
 def get_runner():
-    return services.placeholder_runner
+    return services.run_agent
 
 
 class ResearchSessionListCreateView(APIView):

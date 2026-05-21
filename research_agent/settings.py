@@ -11,8 +11,9 @@ env = environ.Env(
     DEBUG=(bool, True),
     ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
     LLM_PROVIDER=(str, "openai"),
-    LLM_MODEL=(str, ""),
+    LLM_MODEL=(str, "gpt-4.1-mini"),
     OPENAI_API_KEY=(str, ""),
+    AGENT_MAX_STEPS=(int, 8),
 )
 
 environ.Env.read_env(BASE_DIR / ".env")
@@ -82,8 +83,7 @@ else:
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": (
-            "django.contrib.auth.password_validation."
-            "UserAttributeSimilarityValidator"
+            "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
         ),
     },
     {
@@ -119,3 +119,4 @@ REST_FRAMEWORK = {
 LLM_PROVIDER = env("LLM_PROVIDER")
 LLM_MODEL = env("LLM_MODEL")
 OPENAI_API_KEY = env("OPENAI_API_KEY")
+AGENT_MAX_STEPS = env("AGENT_MAX_STEPS")
