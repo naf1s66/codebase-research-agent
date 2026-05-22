@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from rest_framework.test import APIClient
 
@@ -77,7 +79,7 @@ def test_start_endpoint_calls_runner_boundary(api_client, fake_runner):
     response = api_client.post(
         "/api/research-sessions/",
         {
-            "local_path": "T:/Personal/codebase-research-agent",
+            "local_path": str(Path.cwd()),
             "question": "Summarize the project.",
         },
         format="json",
@@ -103,7 +105,7 @@ def test_local_path_repository_identity_uses_resolved_path(api_client, fake_runn
     second_response = api_client.post(
         "/api/research-sessions/",
         {
-            "local_path": "T:/Personal/codebase-research-agent",
+            "local_path": str(Path.cwd()),
             "question": "Summarize this checkout again.",
         },
         format="json",
@@ -196,7 +198,7 @@ def test_start_session_rejects_both_repo_url_and_local_path(api_client):
         "/api/research-sessions/",
         {
             "repo_url": "https://github.com/openai/example",
-            "local_path": "T:/Personal/codebase-research-agent",
+            "local_path": "local-repo",
             "question": "Invalid?",
         },
         format="json",
