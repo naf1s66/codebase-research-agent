@@ -4,9 +4,18 @@ A small Django REST Framework project for persisted codebase research. It can
 run a tool-calling agent over a local or GitHub repository, save findings and
 tool calls, and return cited final answers through an API.
 
+## Prerequisites
+
+- Python 3.11 or newer.
+- Git, if you want the agent to inspect public GitHub repositories.
+- An OpenAI API key only when using `LLM_PROVIDER=openai`. The default
+  documented demo path uses `LLM_PROVIDER=demo` and does not require secrets.
+
 ## Local Setup
 
-Use Python 3.11 or newer.
+Create and activate a project virtual environment before running Django
+commands. A global `python` may fail if the dependencies are not installed
+there.
 
 ```powershell
 python -m venv .venv
@@ -24,8 +33,16 @@ On macOS/Linux, activate the virtual environment with:
 source .venv/bin/activate
 ```
 
-If bare `python` is not your virtualenv interpreter, use
-`.\.venv\Scripts\python.exe` on Windows.
+If bare `python` is not your virtualenv interpreter, call the interpreter
+directly:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py check
+```
+
+```sh
+.venv/bin/python manage.py check
+```
 
 ## Configuration
 
@@ -111,6 +128,51 @@ Fetch repository session history:
 ```powershell
 Invoke-RestMethod `
   -Uri "http://127.0.0.1:8000/api/repositories/$($session.repository.id)/sessions/"
+```
+
+The `POST /api/research-sessions/` response includes the repository, final
+answer, findings, and tool-call trace. Abbreviated example:
+
+```json
+{
+  "id": 5,
+  "repository": {
+    "id": 4,
+    "source_type": "local",
+    "name": "sample-python-service"
+  },
+  "question": "Where is retry logic implemented?",
+  "status": "completed",
+  "final_answer": "Retry logic is implemented in `app/tasks.py:5-11`. The function retries only failed jobs that have not reached the configured attempt limit.",
+  "findings": [
+    {
+      "file_path": "app/tasks.py",
+      "start_line": 5,
+      "end_line": 11,
+      "note": "Retry logic is implemented by retry_failed_jobs.",
+      "confidence": 0.95,
+      "category": "retry-logic"
+    }
+  ],
+  "tool_calls": [
+    {
+      "sequence": 1,
+      "tool_name": "list_files",
+      "status": "success",
+      "output_summary": "Listed 2 files."
+    }
+  ]
+}
+```
+
+macOS/Linux curl alternative:
+
+```sh
+curl -s -X POST http://127.0.0.1:8000/api/research-sessions/ \
+  -H 'Content-Type: application/json' \
+  -d '{"local_path": ".demo_repos/sample-python-service", "question": "Where is retry logic implemented?"}'
+
+curl -s http://127.0.0.1:8000/api/research-sessions/{session_id}/
 ```
 
 ## Admin Inspection
