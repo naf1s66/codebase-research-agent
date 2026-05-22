@@ -19,6 +19,7 @@ db.sqlite3
 media/
 staticfiles/
 .repo_cache/
+.demo_repos/
 
 # Env and secrets
 .env

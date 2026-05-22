@@ -10,6 +10,7 @@ from django.conf import settings
 
 from research.llm_adapters import (
     BaseLLMAdapter,
+    DemoLLMAdapter,
     LLMAdapterError,
     LLMResponse,
     LLMToolCall,
@@ -37,6 +38,8 @@ def build_llm_adapter() -> BaseLLMAdapter:
             api_key=settings.OPENAI_API_KEY,
             model=settings.LLM_MODEL,
         )
+    if provider == "demo":
+        return DemoLLMAdapter()
     raise AgentRunnerError(f"Unsupported LLM_PROVIDER: {settings.LLM_PROVIDER}")
 
 

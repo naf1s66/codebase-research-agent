@@ -131,3 +131,72 @@ class FakeLLMAdapter:
         if not self._responses:
             raise LLMAdapterError("FakeLLMAdapter has no scripted responses left.")
         return self._responses.pop(0)
+
+
+class DemoLLMAdapter(FakeLLMAdapter):
+    """Deterministic adapter for local demos without external API calls."""
+
+    def __init__(self):
+        super().__init__(
+            [
+                LLMResponse(
+                    tool_calls=[
+                        LLMToolCall(
+                            id="demo_call_1",
+                            name="list_files",
+                            arguments={"pattern": "app/**/*.py"},
+                        )
+                    ],
+                    usage={"prompt_tokens": 100},
+                ),
+                LLMResponse(
+                    tool_calls=[
+                        LLMToolCall(
+                            id="demo_call_2",
+                            name="search_code",
+                            arguments={"query": "retry"},
+                        )
+                    ],
+                    usage={"completion_tokens": 20},
+                ),
+                LLMResponse(
+                    tool_calls=[
+                        LLMToolCall(
+                            id="demo_call_3",
+                            name="read_file",
+                            arguments={
+                                "path": "app/tasks.py",
+                                "start_line": 1,
+                                "end_line": 20,
+                            },
+                        )
+                    ],
+                    usage={"total_tokens": 120},
+                ),
+                LLMResponse(
+                    tool_calls=[
+                        LLMToolCall(
+                            id="demo_call_4",
+                            name="save_finding",
+                            arguments={
+                                "file_path": "app/tasks.py",
+                                "start_line": 5,
+                                "end_line": 11,
+                                "note": (
+                                    "Retry logic is implemented by retry_failed_jobs."
+                                ),
+                                "confidence": 0.95,
+                                "category": "retry-logic",
+                            },
+                        )
+                    ]
+                ),
+                LLMResponse(
+                    content=(
+                        "Retry logic is implemented in `app/tasks.py:5-11`. "
+                        "The function retries only failed jobs that have not "
+                        "reached the configured attempt limit."
+                    )
+                ),
+            ]
+        )
